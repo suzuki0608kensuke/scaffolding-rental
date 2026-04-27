@@ -1,0 +1,230 @@
+/* =========================================================
+ * site.css — サイト全体の可読性向上(全ビューに自動適用)
+ *
+ * ページ別の <style> より後に読み込まれるため、ここの !important が勝つ。
+ * 目的: 文字を大きく、入力欄を余裕のある大きさに、行間を広く。
+ * ========================================================= */
+
+/* 本文・段落 */
+body {
+    font-size: 16px !important;
+    line-height: 1.7 !important;
+}
+p { font-size: 16px !important; line-height: 1.7 !important; }
+
+/* 見出し(既存の階層は保ったまま全体にボトムアップ) */
+h1 { font-size: 22px !important; }
+h2 { font-size: 18px !important; }
+h3 { font-size: 16px !important; }
+
+/* ─── 入力欄(最重要・操作ミス防止) ─── */
+input[type="text"], input[type="email"], input[type="password"],
+input[type="number"], input[type="date"], input[type="tel"],
+input[type="search"], input[type="url"], select, textarea {
+    font-size: 16px !important;        /* iOS の自動ズーム閾値 */
+    padding: 12px 14px !important;
+    line-height: 1.5 !important;
+}
+textarea { min-height: 80px; }
+
+/* ラベル */
+label { font-size: 15px !important; }
+label > span,
+label > span.lbl {
+    font-size: 14px !important;
+    font-weight: 600;
+}
+label > span.help,
+label + .help, .help, .hint {
+    font-size: 13px !important;
+}
+
+/* ─── ボタン(押しやすく・目立つように) ─── */
+
+/* すべてのボタンの基本サイズ */
+button,
+.btn-primary, .btn-secondary, .back-btn, .dev-btn,
+input[type="submit"], input[type="button"] {
+    font-size: 16px !important;
+    padding: 14px 26px !important;
+    line-height: 1.4 !important;
+    min-height: 48px !important;     /* アクセシビリティ基準 44px 以上 */
+    min-width: 80px !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    letter-spacing: .02em;
+}
+
+/* Submit/承認/確定などの主要アクション(さらに目立たせる) */
+button[type="submit"],
+.btn-primary,
+.approve,
+.primary,
+button.primary {
+    font-size: 17px !important;
+    padding: 16px 32px !important;
+    min-height: 52px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .12) !important;
+}
+button[type="submit"]:hover,
+.btn-primary:hover,
+.approve:hover {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .18) !important;
+    transform: translateY(-1px);
+}
+
+/* 却下/削除など危険系 */
+.reject, .btn-delete, button.reject {
+    box-shadow: 0 2px 8px rgba(220, 38, 38, .2) !important;
+}
+
+/* テーブル内などの小型ボタン(編集・無効化)はコンパクトに残す
+   button[type="submit"] のグローバルルールに勝つよう、より具体的なセレクタで指定 */
+a.btn-edit, button.btn-edit, button[type="submit"].btn-edit,
+a.btn-delete, button.btn-delete, button[type="submit"].btn-delete,
+.btn-edit, .btn-delete {
+    font-size: 14px !important;
+    padding: 8px 14px !important;
+    min-height: 36px !important;
+    min-width: 0 !important;
+    border-radius: 6px !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+    line-height: 1.4 !important;
+    letter-spacing: 0 !important;
+}
+/* 取扱部材ページのミニボタンも同様に小さく統一 */
+a.btn-mini, button.btn-mini, button[type="submit"].btn-mini, .btn-mini {
+    font-size: 13px !important;
+    padding: 7px 12px !important;
+    min-height: 32px !important;
+    min-width: 0 !important;
+    border-radius: 6px !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+    line-height: 1.3 !important;
+    letter-spacing: 0 !important;
+}
+
+/* トールバーの戻るボタン(控えめ) */
+.ctoolbar .btn-back,
+.atoolbar .btn-back {
+    font-size: 14px !important;
+    padding: 11px 18px !important;
+    min-height: 40px !important;
+    min-width: 0 !important;
+}
+
+/* ログアウト等ヘッダー内の補助ボタン */
+.user-menu button,
+.user-chip button,
+header .user form button {
+    font-size: 13px !important;
+    padding: 8px 14px !important;
+    min-height: 36px !important;
+    min-width: 0 !important;
+    font-weight: 500 !important;
+    letter-spacing: 0;
+}
+
+/* ボタン風リンク(a タグ) */
+a.btn-primary,
+a.btn-secondary,
+a.back-btn,
+a.big-cta,
+.hero .big-cta a,
+.hero-guest .buttons a {
+    display: inline-block;
+    text-decoration: none;
+}
+
+/* ─── ステータスフィルタ(すべて・申請中・承認済・却下・貸出中・返却済・取消) ─── */
+.filters { display: flex !important; flex-wrap: wrap !important; gap: 10px !important; }
+.filters a {
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 14px 26px !important;
+    margin: 0 !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    border-radius: 999px !important;
+    background: #fff !important;
+    color: #334155 !important;
+    border: 2px solid #e2e8f0 !important;
+    text-decoration: none !important;
+    min-height: 48px !important;
+    transition: all .15s;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04) !important;
+}
+.filters a:hover {
+    border-color: #93c5fd !important;
+    color: #1d4ed8 !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(0,0,0,.08) !important;
+    text-decoration: none !important;
+}
+.filters a.active {
+    background: #2563EB !important;
+    color: #fff !important;
+    border-color: #2563EB !important;
+    box-shadow: 0 4px 12px rgba(37,99,235,.35) !important;
+}
+.filters a.active:hover {
+    background: #1d4ed8 !important;
+    color: #fff !important;
+    border-color: #1d4ed8 !important;
+}
+
+/* テーブル(データを見やすく) */
+table { font-size: 15px !important; }
+table th { font-size: 14px !important; padding: 12px 14px !important; }
+table td { font-size: 15px !important; padding: 12px 14px !important; }
+
+/* トールバー・ナビ */
+.ctoolbar .nav-jump a,
+.atoolbar .nav-jump a {
+    font-size: 14px !important;
+    padding: 10px 14px !important;
+}
+.ctoolbar .btn-back,
+.atoolbar .btn-back {
+    font-size: 14px !important;
+    padding: 10px 16px !important;
+}
+
+/* KPI / Stat の数値を強調(大きく) */
+.kpi .value, .stat .value { font-size: 34px !important; }
+.kpi .label, .stat .label { font-size: 13px !important; }
+
+/* バッジ・カテゴリラベルは小さいまま(情報密度維持) */
+.badge, .cat { font-size: 12px !important; }
+
+/* 金額や日付などの数字情報を読みやすく */
+td.num, th.num { font-variant-numeric: tabular-nums; }
+
+/* サマリー・注釈テキスト */
+.summary, .sub, .note, .kv dt, .kv dd,
+small { font-size: 14px !important; }
+
+/* リンクのホバー(最低限) */
+a { font-size: inherit; }
+
+/* 部材サムネイル(material_thumb ヘルパー出力) */
+.mat-thumb {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+}
+.mat-thumb-placeholder {
+    background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+    border: 1px solid #cbd5e1;
+    color: #475569;
+}
+img.mat-thumb { object-fit: cover; }

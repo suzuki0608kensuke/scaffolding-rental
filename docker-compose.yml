@@ -1,0 +1,90 @@
+# =========================================================
+# 足場レンタル管理システム - Docker構成ファイル
+# ---------------------------------------------------------
+# 3つのコンテナ（サービス）を連携させて動かします:
+#   1) nginx ... Webサーバー（ブラウザからのリクエスト受け口）
+#   2) php   ... PHPアプリ本体（PHP-FPMで動作）
+#   3) db    ... MySQLデータベース
+# =========================================================
+
+services:
+
+  # ---------------------------------------------------------
+  # Webサーバー（Nginx）
+  # ブラウザ → Nginx → PHP という流れで処理を受け渡します
+  # ---------------------------------------------------------
+  nginx:
+    image: nginx:1.25-alpine                 # 軽量なAlpine版Nginxを使用
+    container_name: scaffolding-nginx        # コンテナ名（docker psで確認しやすい名前にする）
+    ports:
+      - "8080:80"                            # ホスト8080番 → コンテナ80番 にマッピング
+                                             # → ブラウザで http://localhost:8080 でアクセス
+    volumes:
+      - .:/var/www/html                                                        # プロジェクトルートをコンテナに共有（設計書のディレクトリ構成に合わせる）
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf             # Nginx設定ファイルを差し込む
+    depends_on:
+      - php                                  # phpコンテナが起動してからnginxを起動
+    networks:
+      - app-network
+
+  # ---------------------------------------------------------
+  # PHP（PHP-FPM 8.2）
+  # Dockerfileからイメージをビルドして使用
+  # ---------------------------------------------------------
+  php:
+    build:
+      context: .                             # ビルドの基準ディレクトリ（プロジェクトルート）
+      dockerfile: docker/php/Dockerfile      # 使うDockerfileの場所
+    container_name: scaffolding-php
+    volumes:
+      - .:/var/www/html                      # プロジェクトルートをコンテナに共有（編集が即反映される）
+    environment:
+      # .envファイルから読み込んだ値をコンテナ内の環境変数に渡す
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_DATABASE: ${DB_DATABASE}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      - db                                   # DBコンテナが起動してからPHPを起動
+    networks:
+      - app-network
+
+  # ---------------------------------------------------------
+  # データベース（MySQL 8.0）
+  # ---------------------------------------------------------
+  db:
+    image: mysql:8.0
+    container_name: scaffolding-db
+    ports:
+      - "3306:3306"                          # ホスト3306 → コンテナ3306（DBツールからも接続できるように）
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}   # rootユーザーのパスワード
+      MYSQL_DATABASE: ${DB_DATABASE}             # 自動作成するデータベース名
+      MYSQL_USER: ${DB_USERNAME}                 # アプリ用ユーザー
+      MYSQL_PASSWORD: ${DB_PASSWORD}             # アプリ用ユーザーのパスワード
+      TZ: Asia/Tokyo                             # タイムゾーンを日本時間に
+    # 文字コードをutf8mb4（日本語・絵文字OK）に設定
+    command: >
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - db-data:/var/lib/mysql               # 名前付きボリュームにDBデータを永続化
+                                             # （コンテナを消してもデータは残る）
+    networks:
+      - app-network
+
+# ---------------------------------------------------------
+# 名前付きボリューム定義
+# DBのデータファイルをホストと切り離して管理（Windowsの権限問題を回避）
+# ---------------------------------------------------------
+volumes:
+  db-data:
+
+# ---------------------------------------------------------
+# コンテナ同士が通信するための仮想ネットワーク
+# 同じネットワーク上のコンテナは、サービス名（nginx, php, db）で通信できる
+# ---------------------------------------------------------
+networks:
+  app-network:
+    driver: bridge
